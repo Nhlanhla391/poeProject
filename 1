@@ -1,0 +1,281 @@
+/*https://github.com/Nhlanhla391/poeProject.git*/
+
+
+package com.mycompany.theapplication;
+import com.mycompany.theapplication.Login;
+
+public class Login {
+    
+    private String storedUsername;
+    private String storedPassword;
+    //checking username method
+    
+    public boolean checkUserName(String username) {
+        if (username.contains("_") && username.length() <= 5) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+        //checkingpassowrd complexity
+    public boolean checkPasswordComplexity(String password) {
+        if (password.length() < 8)
+            return false;
+        boolean hasCapital = false;
+        boolean hasNumber = false;
+        boolean hasSpecial = false;
+        
+        for (char ch : password.toCharArray()) {
+            if (Character.isUpperCase(ch)) hasCapital = true;
+            else if (Character.isDigit(ch)) hasNumber = true;
+            else if (!Character.isLetterOrDigit(ch)) hasSpecial = true;
+            
+            if (hasCapital && hasNumber && hasSpecial) return true;
+        }
+        
+        return false;
+        
+        
+    }
+    //checking cellnumber method
+    public boolean checkCellPhoneNumber(String phoneNumber) {
+        if(!phoneNumber.startsWith("+")) {
+            return false;
+        }
+        String digitsOnly = phoneNumber.substring(1);
+        if (!digitsOnly.matches("\\d+")) {
+            return false;
+        }
+        if (digitsOnly.length() < 10 || digitsOnly.length() > 15)
+            return false;
+        return true;
+    }
+    // registering user method
+ public String registerUser(String username, String password) {
+     
+     if (!checkUserName(username)) {
+         return "Username is not correctly formatted.";
+     }
+     
+     if (!checkPasswordComplexity(password)) {
+         return "password does not meet complexity requirements. ";
+     }
+     // capturing valid details
+     storedUsername = username;
+     storedPassword = password;
+     
+     return "User has been registered successfully.";
+ }
+ 
+ //the login user method
+  public boolean loginUser(String username, String password) {
+     return username.equals(storedUsername) && password.equals(storedPassword);
+ }
+ 
+ // the return login status method
+ public String returnLoginStatus(boolean loginSuccess) {
+    if (loginSuccess) {
+         return "Login successful.";
+    } else {
+         return "Login failed.";
+    }
+    
+ } 
+    
+    private static void openQuickChat(Scanner kb, Login 1g) {
+        System.out.println(1g.returnLoginStatus(true));
+        System.out.println("Welcome to QuickChat.");
+        
+     
+        
+        
+        int option = 0;
+        int numMessages = 0;
+        int messagesEntered = 0;
+        String sentMessagesText = "";
+        
+        //keep showing this menu till user chooses to quit
+        while (option != 3) {
+        option = getMenuOption(kb);
+        
+        if (option ==1) {
+            if (numMessages == 0) {
+                numMessages = getNumberOfMessages (kb);
+            }
+            if (messagesEntered >= numMessages) {
+                System.out.println("You have already entered all the messages.");
+            } else {
+                for (int i = messagesEntered; i < numMessages; i++) {
+                Message newMessage = createdMessage(kb, i);
+                
+                boolean messageFinished = finishMessage(kb, newMessage);
+                
+                if (messageFinished) {
+                    sentMessagesText = newMessage.printMessages();
+                    messagesEntered++;
+                } else {
+                    i--;
+                }
+            }
+        }
+    }else if (option ==2) {
+        showSentMessages(sentMessagesText);
+    }else if (option ==3) {
+            System.out.println("Goodbye.");
+    }else {
+            System.out.println("Invalid option.");
+    }
+    }
+    }
+private static int getMenuOption(Scanner kb) {
+    System.out.println("1) Send Messages.");
+    System.out.println("2) Show recently sent messages");
+    System.out.println("3) Quit");
+    String menuInput = kb.nextLine();
+    int option = 0;
+    
+    if (isNumber(menuInput)) {
+        option = Integer.parseInt(menuInput);
+    }
+    
+    return option;
+}
+
+private static int getNumberOfMessages(Scanner kb) {
+    System.out.println("Enter the number of messages you woukd liketo send");
+    String numMessagesInput = kb.nextLine();
+    boolean validNumberOfMessages = false;
+    int numMessages = 0;
+    
+    while (!validNumberOfMessages) {
+        if (isNumber(numMessagesInput)) {
+            numMessages = Integer.parseInt(numMessagesInput);
+            
+            if (numMessages > 0) {
+                validNumberOfMessages = true;
+            } else {
+                System.out.println("Please enter a valid number of messages :");
+                numMessagesInput = kb.nextLine();
+            }
+        } else {
+            System.out.println("Please enter a valid number of messages:");
+            numMessagesInput = kb.nextLine();
+        }
+    }
+    
+    return numMessages;
+}
+
+private static Message createMessage(Scanner kb, int messagwNumber) {
+    System.out.println("Enter recipient cell number:");
+    String recipient = kb.nextLine();
+    
+    System.out.println("Enter your message:");
+    String messageText = kb.nextLine();
+    
+    return new Message(recipient, messageText, messageNumber);
+}
+
+private static boolean finishMessage(Scanner kb, Message newMessage) {
+    boolean messageFinished = false;
+    
+    System.out.println(newMessage.messageIDMessage());
+    //checking the message ID was created correctly
+    if (!newMessage.checkMessageID()) {
+        System.out.println("Message ID is not correctly generated.");
+    } else {
+        System.out.println(newMessage,checkRecipientCell());
+        
+        //checking the recipient numbers valid.
+        if(!newMessage.recipientCellValid()) {
+            messageFinished = false;
+        } else {
+            //checking of the message isnt too long.
+            if (!newMessage.messageLengthValid()) {
+                System.out.println(newMessage.taskMessageLengthResult());
+            } else {
+                System.out.println(newMessage.taskMessageLengthResult());
+                System.out.println("Message Hash: " + newMessage.getMessageHash());
+                
+                int messageOption = getMessageOption(kb);
+                newMessage.setMessageOption(messageOption);
+                
+                System.out.println(newMessage.SentMessage());
+                messageFinished = true;
+            }
+        }
+    }
+    
+    return messageFinished;
+}
+
+private static int getMessageOption(Scanner kb) {
+    System.out.println("Choose an option");
+    System.out.println("1. Send Message");
+    System.out.println("2. Disregard Message");
+    System.out.println("3. Store Message to send Later");
+    
+    String messageOptionInput = kb.nextLine();
+    boolean validMessageOption = false;
+    int messageOption = 0;
+    
+    while (!validMessageOption) {
+        if (isNumber(messageOptionInput)) {
+            messageOption = Integer.parseInt(messageOptionInput);
+            
+            if (messageOption >= 1) {
+                if (messageOption <= 3) {
+                    validMessageOption = true;
+                } else {
+                    System.out.println("Please choose a valid message option:");
+                    messageOptionInput = kb.nextLine();
+                }
+            } else {
+                System.out.println("Please choose a valid message option:");
+                messageOptionInput = kb.nextLine();
+            }
+        } else {
+            System.out.println("Please choose a valid message option:");
+            messageOptionInput = kb.nextLine();
+        }
+    }
+    
+    return messageOption;
+}
+
+private static void showSentMessages(String sentMessagesText) {
+    if (sentMessagesText.isEmpty()) {
+        System.out.println("No messages have been sent yet.");
+    } else {
+        System.out.println(sentMessagesText);
+    }
+}
+
+//checking the input only contains numbers
+private static boolean isNumber (String input) {
+    boolean numberStatus = true;
+    
+    if(input.isEmpty()) {
+        numberStatus = false;
+    } else {
+        for (int i = 0; i < input.length(); i++) {
+            if (!Character.isDigit(input.charAt(i))) {
+                numberStatus = false;
+            }
+        }
+    }
+    return numberStatus;
+}
+    
+}
+        
+    
+    
+ 
+
+      
+  
+ 
+    
+
+
